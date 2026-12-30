@@ -9,7 +9,7 @@
     arv: { n: ['Arvind', 'अरविंद'], r: ['Site Head', 'साइट हेड'] }, ram: { n: ['Ramesh', 'रमेश'], r: ['Site Supervisor', 'साइट सुपरवाइज़र'] },
     sun: { n: ['Sunil', 'सुनील'], r: ['Lab and Store', 'लैब और स्टोर'] }, kav: { n: ['Kavita', 'कविता'], r: ['Site Engineer', 'साइट इंजीनियर'] },
     mee: { n: ['Meena', 'मीना'], r: ['Head Office Purchase', 'हेड ऑफिस खरीद'] }, jos: { n: ['Joseph', 'जोसफ़'], r: ['Head Office Accounts', 'हेड ऑफिस लेखा'] },
-    dir: { n: ['Director', 'डायरेक्टर'], r: ['Director', 'डायरेक्टर'] }
+    kis: { n: ['Kishan', 'किशन'], r: ['Fuel Manager', 'फ्यूल मैनेजर'] }, dir: { n: ['Director', 'डायरेक्टर'], r: ['Director', 'डायरेक्टर'] }
   };
 
   /* unit: meter in hours or km. next/last: service readings. alias: names people really use for the machine. */
@@ -39,6 +39,7 @@
     }
     m.meter = +meter.toFixed(1);
   });
+  [['M-01', 95], ['M-09', 85], ['M-02', 65]].forEach(x => SLIPS.push({ id: '', d: TODAY, m: x[0], l: x[1], by: 'kis', st: 'ok' }));
   SLIPS.sort((a, b) => a.d < b.d ? 1 : a.d > b.d ? -1 : 0).forEach((s, i, all) => { s.id = 'DSL-' + String(200 + all.length - i).padStart(4, '0'); });
 
   const DIESEL_MONTHS = [['Jul', 'जुल॰', 7840], ['Aug', 'अग॰', 6310], ['Sep', 'सित॰', 8960], ['Oct', 'अक्टू॰', 10720], ['Nov', 'नव॰', 11100]];
@@ -78,7 +79,7 @@
     { id: 'MAT-0085', pur: 'PUR-0144', d: '2026-12-18', k: 'cement', q: 28.4, no: 'WB-5490', by: 'sun', st: 'ok' }, { id: 'MAT-0084', pur: 'PUR-0142', d: '2026-12-16', k: 'sand', q: 72, no: 'ETP-90088', by: 'sun', st: 'ok' }, { id: 'MAT-0083', d: '2026-12-14', k: 'steel', q: 9.4, no: 'CH-220', by: 'sun', st: 'ok' }, { id: 'MAT-0082', d: '2026-12-11', k: 'cement', q: 28.1, no: 'WB-5461', by: 'sun', st: 'ok' }, { id: 'MAT-0081', d: '2026-12-08', k: 'steel', q: 9.3, no: 'CH-214', by: 'ram', st: 'ok' }
   ];
 
-  const TEAM = [['Arvind', 'अरविंद', 'Site Head', 'साइट हेड'], ['Kavita', 'कविता', 'Site Engineer', 'साइट इंजीनियर'], ['Sunil', 'सुनील', 'Lab and Store', 'लैब और स्टोर'], ['Ramesh', 'रमेश', 'Supervisor', 'सुपरवाइज़र'], ['Vijay', 'विजय', 'Surveyor', 'सर्वेयर'], ['Dinesh', 'दिनेश', 'Operator', 'ऑपरेटर'], ['Imran', 'इमरान', 'Operator', 'ऑपरेटर'], ['Gopal', 'गोपाल', 'Driver', 'ड्राइवर'], ['Harpreet', 'हरप्रीत', 'Mechanic', 'मैकेनिक'], ['Santosh', 'संतोष', 'Helper', 'हेल्पर'], ['Bablu', 'बबलू', 'Cook', 'कुक'], ['Mohan', 'मोहन', 'Guard', 'गार्ड']];
+  const TEAM = [['Arvind', 'अरविंद', 'Site Head', 'साइट हेड'], ['Kavita', 'कविता', 'Site Engineer', 'साइट इंजीनियर'], ['Sunil', 'सुनील', 'Lab and Store', 'लैब और स्टोर'], ['Ramesh', 'रमेश', 'Supervisor', 'सुपरवाइज़र'], ['Vijay', 'विजय', 'Surveyor', 'सर्वेयर'], ['Dinesh', 'दिनेश', 'Operator', 'ऑपरेटर'], ['Imran', 'इमरान', 'Operator', 'ऑपरेटर'], ['Gopal', 'गोपाल', 'Driver', 'ड्राइवर'], ['Harpreet', 'हरप्रीत', 'Mechanic', 'मैकेनिक'], ['Santosh', 'संतोष', 'Helper', 'हेल्पर'], ['Bablu', 'बबलू', 'Cook', 'कुक'], ['Mohan', 'मोहन', 'Guard', 'गार्ड'], ['Kishan', 'किशन', 'Fuel Manager', 'फ्यूल मैनेजर']];
   const ATT = TEAM.map((_, i) => { const r = rng(40 + i * 31), home = i === 7 ? [8, 16] : i === 3 ? [1, 4] : null; return Array.from({ length: 31 }, (_, k) => { const d = k + 1; if (d > 22) return 'f'; if (home && d >= home[0] && d <= home[1]) return 'L'; const v = r(); return v < .035 ? '' : v < .06 ? 'A' : v < .1 ? 'H' : 'P'; }); });
   const LEAVES = [{ id: 'LV-31', who: 5, from: '2027-01-03', to: '2027-01-12', why: ['Going home after 3 months', '3 महीने बाद घर जाना है'], st: 'wait' }, { id: 'LV-30', who: 9, from: '2026-12-27', to: '2026-12-30', why: ['Wedding in the family', 'घर में शादी है'], st: 'wait' }, { id: 'LV-29', who: 7, from: '2026-12-08', to: '2026-12-16', why: ['Going home', 'घर जाना था'], st: 'ok' }, { id: 'LV-28', who: 3, from: '2026-12-01', to: '2026-12-04', why: ['Medical', 'इलाज'], st: 'ok' }];
 
@@ -93,7 +94,7 @@
 
   const TALLY = [{ p: 'PUR-0144', v: 'Pmt 611', vd: '2026-12-19', party: 'Model Cement Agency', a: 196000, st: 'ok' }, { p: 'PUR-0142', v: 'Pmt 604', vd: '2026-12-17', party: 'River Sand Suppliers (sample)', a: 54000, st: 'ok' }, { p: 'PUR-0141', v: 'Pmt 598', vd: '2026-12-15', party: 'Sample Hardware Store', a: 9350, st: 'ok' }, { p: 'PUR-0140', v: 'Pmt 590', vd: '2026-12-12', party: 'Example Electricals', a: 5240, st: 'ok' }, { p: 'PUR-0139', v: 'Pmt 577', vd: '2026-12-10', party: 'Sample Crane Service', a: 139200, st: 'ok' }, { p: 'PUR-0138', v: 'Pmt 569', vd: '2026-12-06', party: 'Village Gen. Store', a: 6730, st: 'sug' }, { p: 'PUR-0146', v: 'Pmt 613', vd: '2026-12-21', party: 'Highway Tyres', a: 1850, st: 'sug' }, { p: null, v: 'Pmt 608', vd: '2026-12-18', party: 'Sample Fuel Station', a: 71200, st: 'tally' }];
 
-  const AUDIT = [['2026-12-23 09:42', 'ram', ['Shared a bill photo from WhatsApp', 'WhatsApp से बिल की फोटो भेजी'], 'PUR-0152', ['New draft', 'नया ड्राफ़्ट']], ['2026-12-23 09:10', 'sun', ['Sent a bill for approval', 'बिल मंज़ूरी के लिए भेजा'], 'PUR-0151', ['Waiting', 'मंज़ूरी बाकी']], ['2026-12-23 08:40', 'ram', ["Marked today's machines", 'आज की मशीनें भरीं'], 'DAY-1223', ['8 working, 1 not in use, 1 breakdown', '8 चालू, 1 खाली, 1 खराब']], ['2026-12-22 19:05', 'jos', ['Wrote the expense under a photo', 'फोटो के नीचे खर्च लिखा'], 'PHO-0064', ['₹14,590', '₹14,590']], ['2026-12-22 18:35', 'jos', ['Corrected the amount', 'रकम ठीक की'], 'PUR-0148', ['₹12,400 to ₹12,900. Reason: switch board was missed', '₹12,400 से ₹12,900। कारण: स्विच बोर्ड छूट गया था']], ['2026-12-22 18:20', 'arv', ['Approved', 'मंज़ूर किया'], 'PUR-0148', ['Waiting to Approved', 'मंज़ूरी बाकी से मंज़ूर']], ['2026-12-21 17:05', 'ram', ['Reported a breakdown', 'मशीन खराब बताई'], 'M-10', ['Working to Breakdown', 'चालू से खराब']], ['2026-12-20 11:15', 'jos', ['Recorded a payment', 'भुगतान दर्ज किया'], 'PUR-0146', ['UPI 8841', 'UPI 8841']], ['2026-12-18 10:02', 'arv', ['Rejected', 'नामंज़ूर किया'], 'PUR-0143', ['Reason: not needed this month', 'कारण: इस महीने ज़रूरत नहीं']]];
+  const AUDIT = [['2026-12-23 09:42', 'ram', ['Shared a bill photo from WhatsApp', 'WhatsApp से बिल की फोटो भेजी'], 'PUR-0152', ['New draft', 'नया ड्राफ़्ट']], ['2026-12-23 09:10', 'sun', ['Sent a bill for approval', 'बिल मंज़ूरी के लिए भेजा'], 'PUR-0151', ['Waiting', 'मंज़ूरी बाकी']], ['2026-12-23 09:06', 'kis', ['Gave diesel from the tanker', 'टैंकर से डीज़ल डाला'], 'DSL-0274', ['Excavator, 95 litres', 'एक्सकेवेटर, 95 लीटर']], ['2026-12-23 08:40', 'ram', ["Marked today's machines", 'आज की मशीनें भरीं'], 'DAY-1223', ['8 working, 1 not in use, 1 breakdown', '8 चालू, 1 खाली, 1 खराब']], ['2026-12-23 07:42', 'kis', ['Filled the diesel tanker', 'डीज़ल टैंकर भरा'], 'TNK-0015', ['1,000 litres', '1,000 लीटर']], ['2026-12-22 19:05', 'jos', ['Wrote the expense under a photo', 'फोटो के नीचे खर्च लिखा'], 'PHO-0064', ['₹14,590', '₹14,590']], ['2026-12-22 18:35', 'jos', ['Corrected the amount', 'रकम ठीक की'], 'PUR-0148', ['₹12,400 to ₹12,900. Reason: switch board was missed', '₹12,400 से ₹12,900। कारण: स्विच बोर्ड छूट गया था']], ['2026-12-22 18:20', 'arv', ['Approved', 'मंज़ूर किया'], 'PUR-0148', ['Waiting to Approved', 'मंज़ूरी बाकी से मंज़ूर']], ['2026-12-21 17:05', 'ram', ['Reported a breakdown', 'मशीन खराब बताई'], 'M-10', ['Working to Breakdown', 'चालू से खराब']], ['2026-12-20 11:15', 'jos', ['Recorded a payment', 'भुगतान दर्ज किया'], 'PUR-0146', ['UPI 8841', 'UPI 8841']], ['2026-12-18 10:02', 'arv', ['Rejected', 'नामंज़ूर किया'], 'PUR-0143', ['Reason: not needed this month', 'कारण: इस महीने ज़रूरत नहीं']]];
 
   /* The site's own middle point and radius in metres (made-up numbers). A photo taken inside it is "on the site". */
   const SITE = { la: 23.4567, lo: 78.9012, r: 600 }, at = (time, a = 0, b = 0, ac = 6) => ({ at: time, la: +(SITE.la + a / 1e4).toFixed(4), lo: +(SITE.lo + b / 1e4).toFixed(4), ac });
@@ -141,5 +142,37 @@
   /* Photos of every vehicle, taken once a month on the site: both sides, number plate and chassis plate */
   const VPH = {}; MACHINES.forEach((m, k) => { VPH[m.id] = {}; (m.plate ? ['left', 'right', 'plate', 'chassis'] : ['left', 'chassis']).forEach((v, i) => { const q = 605 + k * 11 + i; VPH[m.id][v] = { d: k < 6 ? '2026-12-01' : '2026-12-02', by: 'ram', g: at(`${String(Math.floor(q / 60)).padStart(2, '0')}:${String(q % 60).padStart(2, '0')}`, k * 3 - 12, 10 - k * 2, 5 + (k + i) % 4) }; }); });
 
-  window.DATA = { TODAY, PEOPLE, MACHINES, LOG, SLIPS, DIESEL_MONTHS, DIESEL_NOV, HEADS, PURCHASES, MATERIAL, RECEIPTS, TEAM, ATT, LEAVES, BILLING, REGISTERS, IMPORT, TALLY, AUDIT, PHOTOS, PAPER_KINDS, PAPERS, OTHER, DRIVER, WHY, SITE, VPH, OWN, SUP };
+  /* ---------- fuel tankers ----------
+     Since 14 December the five machines that never leave the site are filled from the site's own tanker. Road vehicles still go to the pump and bring a slip.
+     r0, r1 = the tanker's own meter before and after a filling: a running total that cannot be turned back. q keeps the order of events. bl = litres on the pump's bill. ok = difference that counts as measuring error.
+     Sizes: under the Petroleum Act, 1934 a diesel tank above 1,000 litres, or petrol above 30 litres, needs a licence. So the tanker here holds 1,000 and petrol is kept in one small can. */
+  const PUMP = { la: 23.5712, lo: 78.9574, r: 250 };
+  const TANKS = [
+    { id: 'T-1', k: 'hsd', n: ['Diesel tanker', 'डीज़ल टैंकर'], fuel: ['Diesel', 'डीज़ल'], w: ['tanker', 'टैंकर', 'टैंकर'], plate: 'DM 01 A 1011', cap: 1000, r: 36480, dp: 0, ok: 5 },
+    { id: 'T-2', k: 'ms', n: ['Petrol can', 'पेट्रोल का डिब्बा'], fuel: ['Petrol', 'पेट्रोल'], w: ['can', 'डिब्बा', 'डिब्बे'], plate: '', can: 1, cap: 25, r: 612, dp: 1, ok: .5 }
+  ];
+  const SMALL = [
+    { id: 'S-01', art: 'bike', n: ['Site motorcycle', 'साइट की मोटरसाइकिल'], s: ['Motorcycle', 'मोटरसाइकिल'], plate: 'DM 01 B 2001', tank: 11, typ: 4.5 },
+    { id: 'S-02', art: 'vibrator', n: ['Concrete vibrator', 'कंक्रीट वाइब्रेटर'], s: ['Vibrator', 'वाइब्रेटर'], plate: '', tank: 4, typ: 3 },
+    { id: 'S-03', art: 'wpump', n: ['Petrol water pump', 'पेट्रोल वाला पानी का पंप'], s: ['Water pump', 'पानी का पंप'], plate: '', tank: 6, typ: 5 }
+  ];
+  /* size of each machine's own fuel tank, litres it usually takes at a time, and its usual average (litres an hour or km a litre) */
+  Object.entries({ 'M-01': [340, 95, 14], 'M-02': [128, 65, 5.6], 'M-03': [230, 105, 7.1], 'M-04': [300, 80, 3.2], 'M-05': [300, 50, 3], 'M-06': [300, 70, 2.2], 'M-07': [180, 80, 6.5], 'M-09': [250, 90, 10.5], 'M-10': [160, 60, 3.7] }).forEach(([k, v]) => Object.assign(MACHINES.find(m => m.id === k), { tank: v[0], typ: v[1], usual: v[2] }));
+  const TANKLOG = [], hm = n => `${String(Math.floor(n / 60)).padStart(2, '0')}:${String(n % 60).padStart(2, '0')}`, atPump = n => ({ at: hm(n), la: +(PUMP.la + .0003).toFixed(4), lo: +(PUMP.lo - .0002).toFixed(4), ac: 6 }); let qn = 1;
+  {
+    const FROM = ['M-01', 'M-02', 'M-03', 'M-07', 'M-09'], IN = { 14: 1000, 17: 805, 20: 890, 23: 1000 }, DIP = { 16: 195, 19: 90, 22: 0 }, LOST = { 19: 25 }, SLOT = [490, 521, 550, 634, 1066]; let r = TANKS[0].r;
+    for (let d = 14; d <= 23; d++) {
+      const w = d * 5 % 13;
+      if (IN[d]) TANKLOG.push({ id: 'TNK-' + String(d === 14 ? 11 : d === 17 ? 12 : d === 20 ? 14 : 15).padStart(4, '0'), tk: 'T-1', k: 'in', d: day(d), q: qn++, l: IN[d], bl: IN[d], no: 'FS-' + (4310 + d * 9), by: 'kis', g: atPump(455 + d % 9), st: d === 23 ? 'check' : 'ok' });
+      const A = SLIPS.filter(s => s.d === day(d) && FROM.includes(s.m)).sort((x, y) => x.id < y.id ? -1 : 1); r += LOST[d] || 0;
+      A.forEach((s, i) => { const n = (d < 23 && i && i === A.length - 1 ? SLOT[4] : SLOT[i]) + (d === 23 ? [4, -1, -7][i] : w); Object.assign(s, { tk: 'T-1', q: qn++, r0: r, r1: r + s.l, by: 'kis', st: 'ok', g: at(hm(n), i * 4 - 7, 6 - i * 3, 5 + i % 3), g1: at(hm(n + 3 + i % 3), i * 4 - 7, 6 - i * 3, 5 + i % 3) }); r += s.l; });
+      if (d in DIP) TANKLOG.push({ id: 'DIP-' + String(d === 16 ? 5 : d === 19 ? 7 : 8).padStart(4, '0'), tk: 'T-1', k: 'dip', d: day(d), q: qn++, l: DIP[d], by: 'kis', w: d === 19 ? 'ram' : 'arv', g: at(hm(1096 + w), 3, 1, 6) });
+    }
+    SLIPS.filter(s => s.d === day(19) && s.tk).sort((x, y) => x.q - y.q)[0].gp = { why: 'unk', d: day(19) };
+    let p = TANKS[1].r; const G = (d, m, l, n) => { TANKLOG.push({ id: 'PET-' + String(qn - 1).padStart(4, '0'), tk: 'T-2', k: 'out', d: day(d), q: qn++, m, l, r0: p, r1: p + l, by: 'kis', g: at(hm(n), 2, 3), g1: at(hm(n + 2), 2, 3) }); p += l; }, N = (d, l, id, no) => TANKLOG.push({ id, tk: 'T-2', k: 'in', d: day(d), q: qn++, l, bl: l, no, by: 'kis', g: atPump(468 + d), st: 'ok' });
+    N(12, 25, 'TNK-0010', 'FS-4418'); G(12, 'S-01', 4.5, 575); G(13, 'S-02', 3, 511); G(15, 'S-03', 5, 540); G(16, 'S-02', 3, 498); G(18, 'S-01', 4.5, 602);
+    TANKLOG.push({ id: 'DIP-0006', tk: 'T-2', k: 'dip', d: day(18), q: qn++, l: 5, by: 'kis', w: 'arv', g: at('18:24', 3, 1) }); N(19, 20, 'TNK-0013', 'FS-4481'); G(19, 'S-02', 3, 556); G(21, 'S-03', 5, 533); G(22, 'S-01', 4, 610);
+  }
+
+  window.DATA = { TANKS, TANKLOG, SMALL, PUMP, TODAY, PEOPLE, MACHINES, LOG, SLIPS, DIESEL_MONTHS, DIESEL_NOV, HEADS, PURCHASES, MATERIAL, RECEIPTS, TEAM, ATT, LEAVES, BILLING, REGISTERS, IMPORT, TALLY, AUDIT, PHOTOS, PAPER_KINDS, PAPERS, OTHER, DRIVER, WHY, SITE, VPH, OWN, SUP };
 })();

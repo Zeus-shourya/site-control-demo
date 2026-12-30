@@ -5,6 +5,7 @@
   const F = {
     material: { n: ['Material arrived', 'सामान आया'], o: ['सामान आया', 'Material arrived'], pic: 'material' }, bill: { n: ['Send a bill', 'बिल भेजें'], o: ['बिल भेजें', 'Send a bill'], pic: 'bill' }, diesel: { n: ['Diesel slip', 'डीज़ल पर्ची'], o: ['डीज़ल पर्ची', 'Diesel slip'], pic: 'diesel' },
     reading: { n: ['Machine reading', 'मशीन रीडिंग'], o: ['मशीन रीडिंग', 'Machine reading'], pic: 'reading' }, breakdown: { n: ['Machine breakdown', 'मशीन खराब'], o: ['मशीन खराब', 'Breakdown'], pic: 'breakdown' }, attendance: { n: ['Attendance sheet', 'हाज़िरी शीट'], o: ['हाज़िरी शीट', 'Attendance'], pic: 'attendance' },
+    give: { n: ['Fill a vehicle', 'गाड़ी में तेल'], fu: 1 }, tin: { n: ['Tanker was filled', 'टैंकर भरवाया'], fu: 1 }, dip: { n: ['Measure the fuel', 'तेल की नाप'], fu: 1 },
     photo: { n: ['Site photo', 'साइट की फोटो'], o: ['साइट की फोटो', 'Site photo'], pic: 'site' }, veh: { n: ['Vehicle, papers', 'गाड़ी और कागज़'], o: ['गाड़ी और कागज़', 'Vehicle, papers'], pic: 'paper' }, day: { n: ["Today's machines", 'आज की मशीनें'], o: ['आज की मशीनें', "Today's machines"], pic: 'attendance' }
   };
   const USE = [['mat', ['Site material', 'साइट का सामान'], 'other'], ['rep', ['Vehicle parts, repair', 'गाड़ी के पार्ट्स, मरम्मत'], 'breakdown'], ['tool', ['Tools', 'औज़ार'], 'engine'], ['elec', ['Electrical', 'बिजली'], 'battery']];
@@ -13,10 +14,10 @@
   /* what a site photo shows: [key, name, tile picture, sample photo] */
   const WHAT = [['pier', ['Pier work', 'पिलर का काम'], 'pier', 'shutter'], ['girder', ['Girder work', 'गर्डर का काम'], 'girder', 'girder'], ['road', ['Road filling', 'रोड की भराई'], 'fill', 'fill'], ['conc', ['Concrete', 'कंक्रीट ढलाई'], 'cement', 'pour'], ['camp', ['Office, camp', 'ऑफिस, कैंप'], 'camp', 'board'], ['other', ['Something else', 'कुछ और'], 'other', 'pump']];
   const USED = ['cement', 'sand', 'stone', 'steel'];
-  const steps = f => ({ material: ['photo', 'item', 'qty'], bill: f.v.use === 'rep' ? ['photo', 'use', 'mach', 'parts', 'amt'] : ['photo', 'use', 'amt'], diesel: ['photo', 'mach', 'litres'], reading: ['mach', 'photo', 'meter'], breakdown: ['mach', 'issue'], attendance: ['photo'], share: ['sheet', 'kind'], photo: ['what', 'photo', 'exp'], veh: f.v.doc === 'veh' ? ['mach', 'doc', 'side', 'photo'] : ['mach', 'doc', 'photo'], day: ['day'] }[f.k]);
+  const steps = f => FUEL.STEPS[f.k] || ({ material: ['photo', 'item', 'qty'], bill: f.v.use === 'rep' ? ['photo', 'use', 'mach', 'parts', 'amt'] : ['photo', 'use', 'amt'], diesel: ['photo', 'mach', 'litres'], reading: ['mach', 'photo', 'meter'], breakdown: ['mach', 'issue'], attendance: ['photo'], share: ['sheet', 'kind'], photo: ['what', 'photo', 'exp'], veh: f.v.doc === 'veh' ? ['mach', 'doc', 'side', 'photo'] : ['mach', 'doc', 'photo'], day: ['day'] }[f.k]);
   const HELMET = { sup: 'Sample Hardware Store', no: 'SH-780', d: D.TODAY, bill: 1, amt: 4200, lines: [['Safety helmet 10 pc', '3,600.00'], ['Hand gloves 12 pair', '600.00']] }, BRAKE = { sup: 'Model Auto Parts', no: 'MA-0926', d: D.TODAY, bill: 1, amt: 4200, lines: [['Brake shoe set', '3,050.85'], ['Fitting charge', '508.47'], ['CGST 9%', '320.34'], ['SGST 9%', '320.34']] };
   /* does this photo get the place and time tag? */
-  const tagged = f => ['material', 'reading', 'photo'].includes(f.k) || f.k === 'veh' && f.v.doc === 'veh', stamp = (f, g) => g ? GEO.full({ g, d: D.TODAY, by: 'ram', m: f.v.mach }) : '';
+  const tagged = f => ['material', 'reading', 'photo', 'give', 'tin', 'dip'].includes(f.k) || f.k === 'veh' && f.v.doc === 'veh', stamp = (f, g) => g ? GEO.full({ g, d: D.TODAY, by: 'ram', m: f.v.mach }) : '';
   const sample = f => ({
     diesel: () => ART.slipPhoto({ no: '4471', date: '23 Dec 2026', plate: 'DM 01 A 1002', litres: '65' }), bill: () => GST.pic(f.v.use === 'rep' ? BRAKE : HELMET), photo: () => ART.sitePhoto(WHAT.find(w => w[0] === f.v.what)[3]), veh: () => { const m = mach(f.v.mach); return f.v.doc === 'veh' ? ART.vehPhoto(m, f.v.side) : DOCS.photo(m, f.v.doc, DOCS.next(m, f.v.doc)); }, material: () => ART.truckPhoto(f.v.item || 'tipper'),
     reading: () => { const m = mach(f.v.mach || 'M-02'); return ART.meterPhoto((m.meter + m.per).toFixed(m.unit === 'hr' ? 1 : 0)); }, attendance: () => ART.sheetPhoto(), share: () => GST.pic(HELMET)
@@ -28,15 +29,19 @@
   const row = m => `<li><span class="mi2">${PIC(F[m.k].pic)}</span><div><strong>${t(m.t)}</strong><small>${m.id ? m.id + ', ' : ''}${fd(m.at)}</small>${m.why && ['rej', 'back'].includes(m.st) ? `<p>${L('Reason', 'कारण')}: ${t(m.why)}</p>` : ''}</div>${X.tag(m.st)}</li>`;
 
   const morning = () => { const c = DAYS.count(DAYS.TOD), d = S().day; return `<button type="button" class="mor" data-act="flow:day"><span class="ic">${MC('excavator')}</span><span><strong>${t(F.day.n)}</strong><small>${L(`${c.work} working, ${c.idle} not in use, ${c.down} breakdown`, `${c.work} चालू, ${c.idle} खाली, ${c.down} खराब`)}</small></span><em>${I('check')}${GEO.clock(d.at)}</em></button>`; };
-  const home = () => top(`<h1 tabindex="-1">${L('Hello, Ramesh', 'नमस्ते, रमेश')}</h1><p>${L('Sample Bridge Site', 'सैंपल ब्रिज साइट')}</p>`, '', net()) + `<div class="pb">${morning()}<div class="tiles">${Object.entries(F).filter(x => x[0] !== 'day').map(([k, f], i) => `<button type="button" class="tile${i > 3 ? ' lt' : ''}" data-act="flow:${k}">${PIC(f.pic)}<span><strong>${t(f.n)}</strong><small lang="${hi() ? 'en' : 'hi'}">${t(f.o)}</small></span></button>`).join('')}</div>
+  const home = () => top(`<h1 tabindex="-1">${L('Hello, Ramesh', 'नमस्ते, रमेश')}</h1><p>${L('Sample Bridge Site', 'सैंपल ब्रिज साइट')}</p>`, '', net()) + `<div class="pb">${morning()}<div class="tiles">${Object.entries(F).filter(x => x[0] !== 'day' && !x[1].fu).map(([k, f], i) => `<button type="button" class="tile${i > 3 ? ' lt' : ''}" data-act="flow:${k}">${PIC(f.pic)}<span><strong>${t(f.n)}</strong><small lang="${hi() ? 'en' : 'hi'}">${t(f.o)}</small></span></button>`).join('')}</div>
     <button type="button" class="wa" data-act="flow:share">${PIC('share')}<span><strong>${L('Photo is already in WhatsApp?', 'फोटो WhatsApp में है?')}</strong><small>${L('Share it to this app. No need to type again.', 'वहीं से इस app में Share करें। दोबारा लिखना नहीं पड़ेगा।')}</small></span>${I('right')}</button>
     <h2>${L('My last entries', 'मेरे पिछले काम')}</h2><ul class="mine">${S().mine.slice(0, 3).map(row).join('')}</ul></div>` + pnav('home');
   const mine = () => top(`<h1 tabindex="-1">${L('My entries', 'मेरे काम')}</h1>`, '', net()) + `<div class="pb"><p class="ph1">${L('You see only what you sent.', 'यहां सिर्फ़ आपके भेजे हुए काम दिखते हैं।')}</p><ul class="mine">${S().mine.map(row).join('')}</ul></div>` + pnav('mine');
 
   const cap = (d, sub) => `<div class="qh"><h1 tabindex="-1">${d}</h1>${sub ? `<p>${sub}</p>` : ''}</div>`;
   const pads = () => `<div class="kp">${['1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '0', 'x'].map(k => `<button type="button" data-act="key:${k}"${k === 'x' ? ` aria-label="${L('Erase', 'मिटाएं')}"` : ''}>${k === 'x' ? I('undo') : k}</button>`).join('')}</div>`;
-  const number = (q, sub, u, warn, opt) => { const v = S().flow.v.num || ''; return cap(q, sub) + `<div class="nv${v ? '' : ' z'}"><output>${v ? (v.endsWith('.') ? v : num(v, 0) + (/\.0$/.test(v) ? '.0' : '')) : '0'}</output><span>${u}</span></div>${warn ? `<p class="warn">${I('alert')}${warn}</p>` : ''}${pads()}<div class="pf">${opt ? btn(opt, 'send:skip', 'gh lg') : ''}${btn(L('Send', 'भेजें'), 'send', 'sun lg' + (v ? '' : ' off'), 'send')}</div>`; };
+  const value = (u, pre) => { const v = S().flow.v.num || ''; return `<div class="nv${v ? '' : ' z'}">${pre ? `<span>${pre}</span>` : ''}<output>${v ? (v.endsWith('.') ? v : num(v, 0) + (/\.0$/.test(v) ? '.0' : '')) : '0'}</output>${u ? `<span>${u}</span>` : ''}</div>`; };
+  const number = (q, sub, u, warn, opt) => { const v = S().flow.v.num || ''; return cap(q, sub) + value(u) + `${warn ? `<p class="warn">${I('alert')}${warn}</p>` : ''}${pads()}<div class="pf">${opt ? btn(opt, 'send:skip', 'gh lg') : ''}${btn(L('Send', 'भेजें'), 'send', 'sun lg' + (v ? '' : ' off'), 'send')}</div>`; };
   const picks = (list, act) => `<div class="pk">${list.map(([k, n, p]) => `<button type="button" data-act="${act}:${k}">${PIC(p || k)}<strong>${t(n)}</strong></button>`).join('')}</div>`;
+
+  /* the camera box; p = first or second photo of the job, tag = this photo gets place and time */
+  const lens = (pic, p, tag) => `<div class="cam">${pic}<i></i><i></i><i></i><i></i></div>${tag ? `<p class="gl2">${I('pin')}${L('Place and time go on this photo by themselves.', 'इस फोटो पर जगह और समय अपने आप लगेंगे।')}</p>` : ''}<div class="pf v"><label class="b sun lg">${I('camera')}${L('Open the camera', 'कैमरा खोलें')}<input type="file" accept="image/*" capture="environment" data-shot="${p}"></label>${btn(L('Use a sample photo', 'सैंपल फोटो से देखें'), 'shot:sample:' + p, 'gh lg')}</div><p class="tiny">${I('lock')}${tag ? L('In this sample your photo and your place stay on your phone.', 'इस सैंपल में आपकी फोटो और जगह, दोनों आपके फोन में ही रहती हैं।') : L('In this sample your photo stays on your phone.', 'इस सैंपल में आपकी फोटो आपके फोन में ही रहती है।')}</p>`;
 
   function step(f) {
     const s = steps(f), k = s[f.i];
@@ -46,7 +51,7 @@
       const img = shot ? `<img class="photo" src="${shot}" alt="${L('Your photo', 'आपकी फोटो')}">` : v ? parts ? ART.sitePhoto('brake') : sample(f) : '';
       if (img) return cap(L('Is the photo clear?', 'फोटो साफ़ है?'), parts ? L('Every part on the bill should be seen in it.', 'बिल के सारे पार्ट्स इसमें दिखने चाहिए।') : '') + `<div class="sh1">${img}${tag ? stamp(f, g) : ''}</div><div class="pf">${btn(L('Take again', 'दोबारा लें'), 'shot:again:' + p, 'gh lg', 'camera')}${btn(end ? L('Send', 'भेजें') : L('Yes, clear', 'हां, साफ़ है'), go1, 'sun lg', 'check')}</div>`;
       const h = parts ? L('Now a photo of the parts', 'अब पार्ट्स की फोटो लें') : f.k === 'veh' ? f.v.doc === 'veh' ? L(`Photo: ${t(DOCS.VIEW[f.v.side])}`, `फोटो लें: ${t(DOCS.VIEW[f.v.side])}`) : L(`Take a photo of the paper: ${DOCS.name(f.v.doc)}`, `कागज़ की फोटो लें: ${DOCS.name(f.v.doc)}`) : f.k === 'photo' ? L('Take a photo of the work', 'काम की फोटो लें') : Q[f.k];
-      return cap(h, parts ? L('Put the new parts together, so that all are seen.', 'नए पार्ट्स एक साथ रखें, ताकि सब दिखें।') : '') + `<div class="cam">${parts ? PIC('engine') : f.k === 'veh' ? f.v.doc === 'veh' ? MC(m.art) : PIC('k_' + f.v.doc) : PIC(f.k === 'photo' ? WHAT.find(w => w[0] === f.v.what)[2] : F[f.k].pic)}<i></i><i></i><i></i><i></i></div>${tag ? `<p class="gl2">${I('pin')}${L('Place and time go on this photo by themselves.', 'इस फोटो पर जगह और समय अपने आप लगेंगे।')}</p>` : ''}<div class="pf v"><label class="b sun lg">${I('camera')}${L('Open the camera', 'कैमरा खोलें')}<input type="file" accept="image/*" capture="environment" data-shot="${p}"></label>${btn(L('Use a sample photo', 'सैंपल फोटो से देखें'), 'shot:sample:' + p, 'gh lg')}</div><p class="tiny">${I('lock')}${tag ? L('In this sample your photo and your place stay on your phone.', 'इस सैंपल में आपकी फोटो और जगह, दोनों आपके फोन में ही रहती हैं।') : L('In this sample your photo stays on your phone.', 'इस सैंपल में आपकी फोटो आपके फोन में ही रहती है।')}</p>`;
+      return cap(h, parts ? L('Put the new parts together, so that all are seen.', 'नए पार्ट्स एक साथ रखें, ताकि सब दिखें।') : '') + lens(parts ? PIC('engine') : f.k === 'veh' ? f.v.doc === 'veh' ? MC(m.art) : PIC('k_' + f.v.doc) : PIC(f.k === 'photo' ? WHAT.find(w => w[0] === f.v.what)[2] : F[f.k].pic), p, tag);
     };
     const V = {
       photo: () => cam('s'), parts: () => cam('p'),
@@ -63,34 +68,35 @@
       sheet: () => cap(L('Share it from WhatsApp', 'WhatsApp से Share करें'), L('Send the photo in your group as you do now. Then press Share and choose Site Control.', 'ग्रुप में फोटो पहले की तरह भेजें। फिर Share दबाकर Site Control चुनें।')) + `<div class="chat"><div class="bub"><div class="th">${sample(f)}</div><p>${L('Helmets and gloves, 4200', 'हेलमेट और दस्ताने, 4200')}</p><small>10:12</small></div><div class="ss"><p>${L('Share with', 'किसके साथ Share करें')}</p><div><span><i></i>${L('Mail', 'मेल')}</span><button type="button" data-act="step:next">${ART.mark}Site Control</button><span><i></i>${L('Files', 'फाइल')}</span><span><i></i>${L('Copy', 'कॉपी')}</span></div></div></div><p class="tiny">${I('alert')}${L('This works on Android phones after the app is added to the home screen. iPhones use the camera button.', 'यह Android फोन पर चलता है, app को home screen पर जोड़ने के बाद। iPhone पर कैमरा बटन इस्तेमाल करें।')}</p>`,
       kind: () => cap(L('What is this photo?', 'यह किसकी फोटो है?'), L('Date and time are filled by themselves.', 'तारीख और समय अपने आप भर गए।')) + `<div class="sh1 s">${sample(f)}</div>` + picks([['bill', F.bill.n, 'bill'], ['diesel', F.diesel.n, 'diesel'], ['material', F.material.n, 'material']], 'kind')
     };
-    return top(`<p class="fl1">${f.k === 'share' ? L('From WhatsApp', 'WhatsApp से') : t(F[f.k].n)}</p>`, 'step:back', s.length > 1 ? `<span class="sn">${f.i + 1}/${s.length}</span>` : '') + `<div class="pb fw">${V[k]()}</div>`;
+    return top(`<p class="fl1">${f.k === 'share' ? L('From WhatsApp', 'WhatsApp से') : t(F[f.k].n)}</p>`, 'step:back', s.length > 1 ? `<span class="sn">${f.i + 1}/${s.length}</span>` : '') + `<div class="pb fw">${FUEL.STEPS[f.k] ? FUEL.step(f) : V[k]()}</div>`;
   }
   const btnLook = x => `<em>${I('check')}${x}</em>`;
-  const done = f => `<div class="dn ${f.off ? 'off' : ''}"><div>${I(f.off ? 'phone' : 'check')}</div><h1 tabindex="-1">${f.off ? L('Saved on your phone', 'फोन में सेव हो गया') : L('Sent', 'भेज दिया')}</h1><p>${f.off ? L('It will go by itself when the network returns. You do not have to do it again.', 'नेटवर्क आते ही अपने आप चला जाएगा। दोबारा नहीं करना है।') : t(f.msg)}</p><p class="idn">${f.id}</p><div class="pf v">${btn(L('Send one more', 'एक और भेजें'), 'flow:' + (f.k === 'share' ? 'bill' : f.k), 'gh lg', 'plus')}${btn(L('Home', 'होम'), 'home', 'sun lg', 'home')}</div></div>`;
+  const done = f => `<div class="dn ${f.off ? 'off' : ''}"><div>${I(f.off ? 'phone' : 'check')}</div><h1 tabindex="-1">${f.off ? L('Saved on your phone', 'फोन में सेव हो गया') : L('Sent', 'भेज दिया')}</h1><p>${f.off ? L('It will go by itself when the network returns. You do not have to do it again.', 'नेटवर्क आते ही अपने आप चला जाएगा। दोबारा नहीं करना है।') : t(f.msg)}</p><p class="idn">${f.id}</p>${FUEL.STEPS[f.k] ? FUEL.after(f) : ''}<div class="pf v">${FUEL.STEPS[f.k] ? FUEL.done(f) : btn(L('Send one more', 'एक और भेजें'), 'flow:' + (f.k === 'share' ? 'bill' : f.k), 'gh lg', 'plus') + btn(L('Home', 'होम'), 'home', 'sun lg', 'home')}</div></div>`;
 
   function view(r) {
     const f = S().flow, body = r.a === 'do' && f ? (f.id ? done(f) : step(f)) : r.a === 'mine' ? mine() : home();
     const tips = [[L('Three taps', 'तीन बार दबाना'), L('Photo, machine, send. Reading and litres are suggested from the photo.', 'फोटो, मशीन, भेजें। लीटर और रीडिंग फोटो से सुझाई जाती है।')], [L('Works without network', 'बिना नेटवर्क भी चलता है'), L('Press "Online" on the phone, send an entry, then switch it back.', 'फोन पर "ऑनलाइन" दबाएं, एक एंट्री भेजें, फिर वापस चालू करें।')], [L('Place and time on photos', 'फोटो पर जगह और समय'), L('Vehicle, parts and work photos get it by themselves. Bills and papers do not.', 'गाड़ी, पार्ट्स और काम की फोटो पर अपने आप लगता है। बिल और कागज़ पर नहीं।')], [L('One entry, everyone sees it', 'एक एंट्री, सबको दिखेगी'), L('Send a slip here, then view as Head Office. It is waiting there.', 'यहां से पर्ची भेजें, फिर हेड ऑफिस की screen देखें। वहां जांच के लिए मिलेगी।')]];
-    return `<main class="sv"><aside><h2>${L('Site staff, on their own phone', 'साइट स्टाफ, अपने ही फोन पर')}</h2>${tips.map(x => `<div><h3>${x[0]}</h3><p>${x[1]}</p></div>`).join('')}</aside><div class="phone"><div class="scr">${body}</div></div></main>`;
+    const fu = S().role === 'fuel', [h, T] = fu ? FUEL.TIPS() : [L('Site staff, on their own phone', 'साइट स्टाफ, अपने ही फोन पर'), tips], el = fu ? 'div' : 'main';
+    return `<${el} class="sv"><aside><h2>${h}</h2>${T.map(x => `<div><h3>${x[0]}</h3><p>${x[1]}</p></div>`).join('')}</aside><div class="phone"><div class="scr">${body}</div></div></${el}>`;
   }
 
   /* ---------- saving ---------- */
   const next = (list, pre, w = 4) => pre + String(Math.max(...list.map(x => +x.id.replace(/\D/g, ''))) + 1).padStart(w, '0');
   function store(e) {
-    const s = S(); s.mine.unshift({ id: e.id, k: e.k, t: e.t, st: s.off ? 'phone' : e.st, at: D.TODAY }); if (s.off) s.queue.push(e); else put(e);
+    const s = S(); if (!e.fuel) s.mine.unshift({ id: e.id, k: e.k, t: e.t, st: s.off ? 'phone' : e.st, at: D.TODAY }); if (s.off) s.queue.push(e); else put(e);
   }
   function put(e) {
-    const s = S(); if (e.to === 'purchases') s.purchases.unshift(e.rec); if (e.to === 'slips') s.slips.unshift(e.rec); if (e.to === 'receipts') s.receipts.unshift(e.rec); if (e.to === 'read') s.read[e.rec.m] = e.rec.v; if (e.to === 'mst') { s.mst[e.rec.m] = 'down'; s.day.why[e.rec.m] = 'fix'; }
+    const s = S(); if (e.to === 'purchases') s.purchases.unshift(e.rec); if (e.to === 'slips') s.slips.unshift(e.rec); if (e.to === 'tank') s.tank.unshift(e.rec); if (e.to === 'receipts') s.receipts.unshift(e.rec); if (e.to === 'read') s.read[e.rec.m] = e.rec.v; if (e.to === 'mst') { s.mst[e.rec.m] = 'down'; s.day.why[e.rec.m] = 'fix'; }
     if (e.to === 'photos') s.photos.unshift(e.rec); if (e.ph) s.photos.unshift(e.ph); if (e.to === 'vph') s.vph[e.rec.m][e.rec.v] = e.rec.p; if (e.to === 'papers') { const c = s.papers[e.rec.m]; c[e.rec.k] = { ...(c[e.rec.k] || {}), pend: e.rec.p }; }
     if (e.to === 'day') { Object.assign(s.mst, e.rec.s); s.day = { by: 'ram', at: e.rec.at, why: e.rec.why }; }
-    X.log('ram', e.log, e.ref || e.id, e.chg || null);
+    X.log(e.who || 'ram', e.log, e.ref || e.id, e.chg || null);
   }
   function flush() { const s = S(), n = s.queue.length; s.queue.forEach(e => { put(e); const m = s.mine.find(x => x.id === e.id); if (m) m.st = e.st; }); s.queue = []; return n; }
   const ids = (list, pre) => next([...list, ...S().queue.filter(q => q.id.startsWith(pre)).map(q => ({ id: q.id })), { id: pre + '0' }], pre);
 
   function send(skip) {
     const s = S(), f = s.flow, v = f.v, n = skip ? 0 : +v.num || 0; if (!skip && ['litres', 'meter', 'qty', 'amt'].includes(steps(f)[f.i]) && !n) return toast(L('Enter the number first.', 'पहले नंबर भरें।'));
-    const m = v.mach && mach(v.mach), H = ['Head Office will check it.', 'हेड ऑफिस इसे जांच लेगा।'], now = new Date().toTimeString().slice(0, 5); let e;
+    const m = v.mach && mach(v.mach), H = ['Head Office will check it.', 'हेड ऑफिस इसे जांच लेगा।'], now = new Date().toTimeString().slice(0, 5); let e; if (FUEL.STEPS[f.k]) e = FUEL.make(f, skip);
     if (f.k === 'diesel') { const id = ids(s.slips, 'DSL-'); e = { id, to: 'slips', st: 'check', t: [`Diesel ${num(n)} litres, ${m.s[0]}`, `डीज़ल ${num(n)} लीटर, ${m.s[1]}`], rec: { id, d: D.TODAY, m: m.id, l: n, by: 'ram', st: 'check', shot: f.shot }, log: ['Sent a diesel slip', 'डीज़ल पर्ची भेजी'], msg: H }; }
     if (f.k === 'bill') {
       const id = ids(s.purchases, 'PUR-'), smp = v.shot === 1, rep = v.use === 'rep', b = rep ? BRAKE : HELMET, it = rep ? [`Parts for ${m.s[0]}`, `${m.s[1]} के पार्ट्स`] : smp ? ['Safety helmets and gloves', 'हेलमेट और दस्ताने'] : USE.find(u => u[0] === v.use)[1];
@@ -114,9 +120,9 @@
   }
 
   const A = {
-    flow: k => { S().flow = { k, i: 0, v: {} }; X.nav('do/' + k); }, home: () => { S().flow = null; X.nav(''); },
-    step: d => { const f = S().flow; if (d === 'back') { if (f.i === 0) return A.home(); f.i--; if (steps(f)[f.i] === 'photo') { delete f.v.shot; delete f.shot; delete f.g; } if (steps(f)[f.i] === 'parts') { delete f.v.pshot; delete f.pshot; delete f.pg; } delete f.v.num; } else { f.i++; pre(f); } X.render(); },
-    shot: (k, p = 's') => { const f = S().flow, a = p === 'p' ? ['pshot', 'pg'] : ['shot', 'g']; delete f[a[0]]; delete f[a[1]]; if (k === 'again') delete f.v[a[0]]; else { f.v[a[0]] = 1; f[a[1]] = GEO.here(p === 'p' ? 1 : 0); } X.render(); },
+    flow: k => { S().flow = { k, i: 0, v: FUEL.STEPS[k] ? FUEL.begin() : {} }; X.nav('do/' + k); }, home: () => { S().flow = null; X.nav(''); },
+    step: d => { const f = S().flow; if (d === 'back') { if (f.i === 0) return A.home(); f.i--; if (FUEL.STEPS[f.k]) FUEL.back(f); if (steps(f)[f.i] === 'photo') { delete f.v.shot; delete f.shot; delete f.g; } if (steps(f)[f.i] === 'parts') { delete f.v.pshot; delete f.pshot; delete f.pg; } delete f.v.num; } else { f.i++; pre(f); } X.render(); },
+    shot: (k, p = 's') => { const f = S().flow, a = p === 'p' ? ['pshot', 'pg'] : ['shot', 'g']; delete f[a[0]]; delete f[a[1]]; if (k === 'again') delete f.v[a[0]]; else { f.v[a[0]] = 1; f[a[1]] = GEO.here(p === 'p' ? 1 : 0, f.k === 'tin' ? D.PUMP : undefined); if (FUEL.STEPS[f.k]) FUEL.taken(f); } X.render(); },
     tog: k => { const v = S().flow.v, x = v.exp || (v.exp = {}); if (x[k]) delete x[k]; else x[k] = 1; X.render(true); }, dset: (m, k) => { const v = S().flow.v; v.day[m] = k; if (k === 'idle' && (!v.why[m] || v.why[m] === 'fix')) v.why[m] = 'none'; X.render(true); }, dwhy: (m, k) => { S().flow.v.why[m] = k; X.render(true); }, mach: id => { S().flow.v.mach = id; A.step('next'); }, pick: (k, v) => { S().flow.v[k] = v; A.step('next'); }, issue: v => { S().flow.v.issue = v; send(); },
     kind: k => { S().flow = { k, i: 1, v: { shot: k === 'bill' ? 1 : 2 }, g: { no: 1 } }; X.nav('do/' + k); }, send: k => send(k === 'skip'),
     key: k => { const v = S().flow.v; let n = v.fresh ? '' : v.num || ''; v.fresh = 0; if (k === 'x') n = v.num ? v.num.slice(0, -1) : ''; else if (k === '.' ? !n.includes('.') : n.replace('.', '').length < 7) n += k === '.' && !n ? '0.' : k; v.num = n.replace(/^0+(?=\d)/, ''); X.render(true); },
@@ -125,12 +131,12 @@
   /* Suggest the number from the sample photo; the first key pressed replaces it. */
   function pre(f) { const k = steps(f)[f.i]; if (f.v.shot !== 1) return; const m = f.v.mach && mach(f.v.mach); f.v.num = k === 'litres' ? '65' : k === 'amt' ? '4200' : k === 'meter' ? (m.meter + m.per).toFixed(m.unit === 'hr' ? 1 : 0) : ''; f.v.fresh = 1; }
   document.addEventListener('change', e => {
-    const p = e.target.dataset.shot; if (p === undefined || !e.target.files[0]) return; const f = S().flow, a = p === 'p' ? ['pshot', 'pg'] : ['shot', 'g']; f[a[0]] = URL.createObjectURL(e.target.files[0]); f.v[a[0]] = 2;
-    if (p === 'p' || tagged(f)) { f[a[1]] = { wait: 1 }; GEO.locate(g => { f[a[1]] = g; if (S().flow === f && !f.id) X.render(true); }); } X.render();
+    const p = e.target.dataset.shot; if (p === undefined || !e.target.files[0]) return; const f = S().flow, a = p === 'p' ? ['pshot', 'pg'] : ['shot', 'g']; f[a[0]] = URL.createObjectURL(e.target.files[0]); f.v[a[0]] = 2; if (FUEL.STEPS[f.k]) FUEL.taken(f, 1);
+    if (p === 'p' ? f.k !== 'tin' : tagged(f)) { f[a[1]] = { wait: 1 }; GEO.locate(g => { f[a[1]] = g; if (S().flow === f && !f.id) X.render(true); }); } X.render();
   });
   document.addEventListener('input', e => { if (e.target.dataset.note !== undefined) S().flow.v.note = e.target.value.slice(0, 120); });
 
   function sampleBill() { const s = S(); s.flow = { k: 'bill', i: 2, v: { shot: 1, use: 'tool', num: '4200' } }; const g = s.guide; s.guide = 1; send(); s.guide = g; s.flow = null; return s.gid; }
-  window.SITE = { view, act: (k, ...v) => A[k] && A[k](...v), sampleBill };
+  window.SITE = { view, act: (k, ...v) => A[k] && A[k](...v), sampleBill, h: { cap, pads, value, lens, net } };
   X.render();
 })();
