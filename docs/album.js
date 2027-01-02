@@ -1,7 +1,7 @@
 /* Photos and expenses: every photo carries, right under it, which expense was used in it, and photos of things carry their place and time.
    The money is counted once, in the bill. What is written under a photo only points to that bill. */
 (() => {
-  const X = APP, { D, L, t, fd, num, inr, I, MC, esc, btn, plate, mach, card, head, go, tag, seg, who, ask, toast, sum, $ } = X, S = () => X.S;
+  const X = APP, { D, L, t, fd, num, inr, I, esc, btn, plate, mach, card, head, go, tag, who, ask, toast, sum, $ } = X, S = () => X.S;
   const KIND = { work: ['Site work', 'साइट का काम'], part: ['Vehicle parts', 'गाड़ी के पार्ट्स'], veh: ['Vehicle', 'गाड़ी'], mat: ['Material', 'सामान'], bill: ['Bill', 'बिल'] };
   const bill = p => GST.pic(p);
   const own = p => p.shot ? `<img class="photo" src="${p.shot}" alt="">` : ART.sitePhoto(p.art);

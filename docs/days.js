@@ -1,7 +1,7 @@
 /* Machines, day by day: which machine worked on a day, which was not in use, which was broken down, and why.
    1 to 22 December comes from the logbook readings. From today it comes from the short list the site sends each morning. */
 (() => {
-  const X = APP, { D, L, t, hi, fd, num, I, MC, plate, mach, mstat, unit, card, head, go, tip, who, sum } = X, S = () => X.S;
+  const X = APP, { D, L, t, hi, fd, num, I, MC, plate, mstat, unit, card, head, go, tip, who, sum } = X, S = () => X.S;
   const TOD = +D.TODAY.slice(8), date = n => `2026-12-${String(n).padStart(2, '0')}`, wd = (n, w = 'narrow') => new Date(date(n) + 'T00:00').toLocaleDateString(hi() ? 'hi-IN' : 'en-IN', { weekday: w });
   const NAME = { work: ['Working', 'काम पर'], idle: ['Not in use', 'काम में नहीं'], down: ['Breakdown', 'खराब'], unk: ['Not known', 'पता नहीं'] }, KEYS = Object.keys(NAME);
   const why = k => k && D.WHY[k] ? t(D.WHY[k]) : '';

@@ -1,7 +1,7 @@
 /* Vehicle papers: photos of every vehicle, its RC, insurance, pollution, road tax, fitness and permit, what runs out when, and the full report.
    Every date is the one printed on the paper and confirmed by a person. The app never works out a validity by itself. */
 (() => {
-  const X = APP, { D, L, t, fd, num, I, MC, esc, btn, plate, mach, card, head, go, ask, toast, $ } = X, S = () => X.S;
+  const X = APP, { D, L, t, fd, I, MC, esc, btn, plate, mach, card, head, go, ask, toast, $ } = X, S = () => X.S;
   const K = D.PAPER_KINDS, KEYS = Object.keys(K), SOON = 30, RANK = ['over', 'miss', 'soon', 'ok'];
   const dt = d => new Date(d + 'T00:00'), left = d => Math.round((dt(d) - dt(D.TODAY)) / 864e5), full = d => fd(d, { day: 'numeric', month: 'short', year: 'numeric' });
   const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;

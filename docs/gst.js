@@ -2,7 +2,7 @@
    The app looks for proof on the bill: a GST number that passes its own check character, and CGST, SGST or IGST lines with an amount.
    Both found: with GST. None found: without GST. Anything in between is not guessed, Head Office confirms it. */
 (() => {
-  const X = APP, { D, L, t, fd, num, inr, I, esc, btn, card, head, go, tag, ask, toast, sum, $ } = X, S = () => X.S;
+  const X = APP, { D, L, t, fd, num, inr, I, esc, btn, card, go, ask, toast, sum, $ } = X, S = () => X.S;
   const AB = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ';
   const STATE = { '01': 'Jammu and Kashmir', '02': 'Himachal Pradesh', '03': 'Punjab', '04': 'Chandigarh', '05': 'Uttarakhand', '06': 'Haryana', '07': 'Delhi', '08': 'Rajasthan', '09': 'Uttar Pradesh', 10: 'Bihar', 11: 'Sikkim', 12: 'Arunachal Pradesh', 13: 'Nagaland', 14: 'Manipur', 15: 'Mizoram', 16: 'Tripura', 17: 'Meghalaya', 18: 'Assam', 19: 'West Bengal', 20: 'Jharkhand', 21: 'Odisha', 22: 'Chhattisgarh', 23: 'Madhya Pradesh', 24: 'Gujarat', 25: 'Daman and Diu', 26: 'Dadra and Nagar Haveli and Daman and Diu', 27: 'Maharashtra', 28: 'Andhra Pradesh', 29: 'Karnataka', 30: 'Goa', 31: 'Lakshadweep', 32: 'Kerala', 33: 'Tamil Nadu', 34: 'Puducherry', 35: 'Andaman and Nicobar Islands', 36: 'Telangana', 37: 'Andhra Pradesh', 38: 'Ladakh', 97: 'Other Territory', 99: 'Centre' };
 

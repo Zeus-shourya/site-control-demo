@@ -2,12 +2,11 @@
    The tanker's meter is a running total that cannot be turned back, so every filling must start exactly where the last one stopped. A gap is fuel that left without an entry.
    Nobody can write more than the tanker held, and a measuring rod checks what is left. One filling is one entry: for the tanker, for the vehicle and for the reports. */
 (() => {
-  const X = APP, { D, L, t, fd, num, I, MC, PIC, btn, plate, mach, who, tag, card, head, go, seg, ask, toast, sum, tip, $ } = X, S = () => X.S;
+  const X = APP, { D, L, t, fd, num, I, MC, PIC, btn, plate, mach, who, tag, card, head, go, seg, ask, toast, sum, $ } = X, S = () => X.S;
   const rd = n => Math.round(n * 10) / 10, LT = () => L('litres', 'लीटर'), lt = n => `${num(n)} ${LT()}`, clock = g => g && g.at ? GEO.clock(g.at) : '';
   const tank = id => D.TANKS.find(x => x.id === id), veh = id => mach(id) || D.SMALL.find(x => x.id === id), cur = () => tank(S().f.tk) || D.TANKS[0], mine = () => S().role === 'fuel';
   const fleet = T => T.k === 'hsd' ? D.MACHINES.filter(m => m.burn) : D.SMALL;
   /* the container's own word inside a sentence: टैंकर में, डिब्बे में */
-  const W = (T, o) => L(T.w[0], T.w[o ? 2 : 1]);
   /* entries still waiting on the Fuel Manager's phone count for the Fuel Manager, and for nobody else until they are sent */
   const waiting = () => S().queue.filter(e => e.fuel).map(e => e.rec), events = () => [...S().slips, ...S().tank, ...(mine() ? waiting() : [])], find = id => events().find(e => e.id === id);
 

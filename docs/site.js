@@ -1,7 +1,7 @@
 /* Site Control: the phone screens for site staff. Every job is photo, tap, send. A photo taken here stays on the phone; it is never uploaded.
    Photos of things (vehicle, parts, material, meter, work) get a place and time tag. Photos of papers (bill, slip, RC, insurance, sheet) never do. */
 (() => {
-  const X = APP, { D, L, t, hi, fd, num, plate, mach, mstat, I, MC, PIC, btn, toast, $ } = X, S = () => X.S;
+  const X = APP, { D, L, t, hi, fd, num, plate, mach, mstat, I, MC, PIC, btn, toast } = X, S = () => X.S;
   const F = {
     material: { n: ['Material arrived', 'सामान आया'], o: ['सामान आया', 'Material arrived'], pic: 'material' }, bill: { n: ['Send a bill', 'बिल भेजें'], o: ['बिल भेजें', 'Send a bill'], pic: 'bill' }, diesel: { n: ['Diesel slip', 'डीज़ल पर्ची'], o: ['डीज़ल पर्ची', 'Diesel slip'], pic: 'diesel' },
     reading: { n: ['Machine reading', 'मशीन रीडिंग'], o: ['मशीन रीडिंग', 'Machine reading'], pic: 'reading' }, breakdown: { n: ['Machine breakdown', 'मशीन खराब'], o: ['मशीन खराब', 'Breakdown'], pic: 'breakdown' }, attendance: { n: ['Attendance sheet', 'हाज़िरी शीट'], o: ['हाज़िरी शीट', 'Attendance'], pic: 'attendance' },
